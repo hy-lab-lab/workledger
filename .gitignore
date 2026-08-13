@@ -34,3 +34,7 @@ build/
 
 ### Local database ###
 data/
+
+### Local environment ###
+.env
+*.log

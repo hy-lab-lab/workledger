@@ -54,6 +54,13 @@ class ProjectPageTests {
 	}
 
 	@Test
+	void healthEndpointReportsUp() throws Exception {
+		mockMvc.perform(get("/actuator/health"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("\"status\":\"UP\"")));
+	}
+
+	@Test
 	void projectListRendersDatabaseData() throws Exception {
 		mockMvc.perform(get("/projects"))
 				.andExpect(status().isOk())
