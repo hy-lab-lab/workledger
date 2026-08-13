@@ -15,13 +15,20 @@
 	</header>
 
 	<main class="container page-content">
+		<div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
+			案件を登録しました
+		</div>
+
 		<section class="hero" aria-labelledby="page-title">
 			<div>
 				<p class="eyebrow">PROJECT OVERVIEW</p>
 				<h1 id="page-title">案件の状況と報酬を、ひと目で。</h1>
 				<p class="hero-copy">個人事業主が案件情報をまとめて管理するためのWebアプリです。</p>
 			</div>
-			<span class="demo-note">表示データはすべて架空です</span>
+			<div class="hero-actions">
+				<span class="demo-note">表示データはすべて架空です</span>
+				<a class="button primary-button" th:href="@{/projects/new}">案件を登録</a>
+			</div>
 		</section>
 
 		<section class="summary-grid" aria-label="案件サマリー">
@@ -87,7 +94,7 @@
 
 			<div class="empty-state" th:if="${#lists.isEmpty(projects)}">
 				<p class="empty-title">登録された案件はありません</p>
-				<p>案件登録機能から最初の案件を追加できます。</p>
+				<p>「案件を登録」から最初の案件を追加できます。</p>
 			</div>
 		</section>
 	</main>

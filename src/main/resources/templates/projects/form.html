@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>案件登録 | WorkLedger</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+	<header class="app-header">
+		<div class="container header-inner">
+			<a class="brand" th:href="@{/projects}">WorkLedger</a>
+			<p class="header-description">案件・工数・売上管理</p>
+		</div>
+	</header>
+
+	<main class="container form-page">
+		<nav class="breadcrumb" aria-label="パンくずリスト">
+			<a th:href="@{/projects}">案件一覧</a>
+			<span aria-hidden="true">/</span>
+			<span>案件登録</span>
+		</nav>
+
+		<section class="form-shell" aria-labelledby="form-title">
+			<div class="form-heading">
+				<p class="eyebrow">NEW PROJECT</p>
+				<h1 id="form-title">案件を登録</h1>
+				<p>案件の基本情報を入力します。ポートフォリオでは架空データのみを使用してください。</p>
+			</div>
+
+			<form class="project-form" th:action="@{/projects}" th:object="${projectForm}" method="post" novalidate>
+				<div class="form-grid">
+					<div class="field full-field">
+						<label for="name">案件名 <span class="required-label">必須</span></label>
+						<input id="name" type="text" th:field="*{name}" maxlength="100" placeholder="例：架空ECサイトの業務改善">
+						<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">案件名のエラー</p>
+					</div>
+
+					<div class="field full-field">
+						<label for="clientName">取引先名 <span class="required-label">必須</span></label>
+						<input id="clientName" type="text" th:field="*{clientName}" maxlength="100" placeholder="例：サンプル商事">
+						<p class="field-help">実在するクライアント名は入力しないでください。</p>
+						<p class="field-error" th:if="${#fields.hasErrors('clientName')}" th:errors="*{clientName}">取引先名のエラー</p>
+					</div>
+
+					<div class="field">
+						<label for="status">ステータス <span class="required-label">必須</span></label>
+						<select id="status" th:field="*{status}">
+							<option th:each="statusOption : ${statuses}"
+									th:value="${statusOption}"
+									th:text="${statusOption.label}">相談中</option>
+						</select>
+						<p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">ステータスのエラー</p>
+					</div>
+
+					<div class="field">
+						<label for="rewardAmount">報酬額（税込） <span class="required-label">必須</span></label>
+						<div class="amount-input">
+							<span>¥</span>
+							<input id="rewardAmount" type="number" th:field="*{rewardAmount}" min="0" step="1" inputmode="numeric">
+						</div>
+						<p class="field-error" th:if="${#fields.hasErrors('rewardAmount')}" th:errors="*{rewardAmount}">報酬額のエラー</p>
+					</div>
+
+					<div class="field">
+						<label for="startDate">開始日 <span class="required-label">必須</span></label>
+						<input id="startDate" type="date" th:field="*{startDate}">
+						<p class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">開始日のエラー</p>
+					</div>
+
+					<div class="field">
+						<label for="dueDate">期限 <span class="optional-label">任意</span></label>
+						<input id="dueDate" type="date" th:field="*{dueDate}">
+						<p class="field-error" th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}">期限のエラー</p>
+						<p class="field-error" th:if="${#fields.hasErrors('dueDateOnOrAfterStartDate')}"
+						   th:errors="*{dueDateOnOrAfterStartDate}">日付範囲のエラー</p>
+					</div>
+
+					<div class="field full-field">
+						<label for="description">メモ <span class="optional-label">任意</span></label>
+						<textarea id="description" th:field="*{description}" maxlength="1000" rows="5"
+								  placeholder="案件の目的や注意点を入力"></textarea>
+						<p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">メモのエラー</p>
+					</div>
+				</div>
+
+				<div class="form-actions">
+					<a class="button secondary-button" th:href="@{/projects}">キャンセル</a>
+					<button class="button primary-button" type="submit">登録する</button>
+				</div>
+			</form>
+		</section>
+	</main>
+</body>
+</html>

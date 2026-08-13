@@ -1,7 +1,9 @@
 package com.example.workledger.project;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -55,5 +57,43 @@ class ProjectPageTests {
 				.andExpect(content().string(containsString("案件の状況と報酬を、ひと目で。")))
 				.andExpect(content().string(containsString("テスト用の架空案件")))
 				.andExpect(content().string(containsString("50,000")));
+	}
+
+	@Test
+	void validProjectCanBeCreated() throws Exception {
+		mockMvc.perform(post("/projects")
+				.param("name", "新しい架空案件")
+				.param("clientName", "架空クライアント")
+				.param("status", "LEAD")
+				.param("startDate", "2026-08-13")
+				.param("dueDate", "2026-09-30")
+				.param("rewardAmount", "75000")
+				.param("description", "登録テスト"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/projects"));
+
+		assertThat(projectRepository.findAll())
+				.extracting(Project::getName)
+				.contains("新しい架空案件");
+	}
+
+	@Test
+	void invalidProjectShowsValidationErrorsAndIsNotSaved() throws Exception {
+		long countBeforeRequest = projectRepository.count();
+
+		mockMvc.perform(post("/projects")
+				.param("name", "")
+				.param("clientName", "")
+				.param("status", "LEAD")
+				.param("startDate", "2026-08-13")
+				.param("dueDate", "2026-08-01")
+				.param("rewardAmount", "-1"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("projects/form"))
+				.andExpect(content().string(containsString("案件名を入力してください")))
+				.andExpect(content().string(containsString("報酬額は0円以上で入力してください")))
+				.andExpect(content().string(containsString("期限は開始日以降の日付を入力してください")));
+
+		assertThat(projectRepository.count()).isEqualTo(countBeforeRequest);
 	}
 }
