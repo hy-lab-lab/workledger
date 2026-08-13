@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>案件一覧 | WorkLedger</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+	<header class="app-header">
+		<div class="container header-inner">
+			<a class="brand" th:href="@{/projects}">WorkLedger</a>
+			<p class="header-description">案件・工数・売上管理</p>
+		</div>
+	</header>
+
+	<main class="container page-content">
+		<section class="hero" aria-labelledby="page-title">
+			<div>
+				<p class="eyebrow">PROJECT OVERVIEW</p>
+				<h1 id="page-title">案件の状況と報酬を、ひと目で。</h1>
+				<p class="hero-copy">個人事業主が案件情報をまとめて管理するためのWebアプリです。</p>
+			</div>
+			<span class="demo-note">表示データはすべて架空です</span>
+		</section>
+
+		<section class="summary-grid" aria-label="案件サマリー">
+			<article class="summary-card">
+				<p class="summary-label">登録案件</p>
+				<p class="summary-value"><span th:text="${projects.size()}">0</span><small>件</small></p>
+			</article>
+			<article class="summary-card accent-card">
+				<p class="summary-label">進行中</p>
+				<p class="summary-value"><span th:text="${activeCount}">0</span><small>件</small></p>
+			</article>
+			<article class="summary-card">
+				<p class="summary-label">完了</p>
+				<p class="summary-value"><span th:text="${completedCount}">0</span><small>件</small></p>
+			</article>
+			<article class="summary-card">
+				<p class="summary-label">登録報酬合計</p>
+				<p class="summary-value money"><span th:text="${#numbers.formatDecimal(rewardTotal, 1, 'COMMA', 0, 'POINT')}">0</span><small>円</small></p>
+			</article>
+		</section>
+
+		<section class="project-section" aria-labelledby="project-list-title">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">PROJECTS</p>
+					<h2 id="project-list-title">案件一覧</h2>
+				</div>
+				<p class="record-count" th:text="|${projects.size()}件を表示|">0件を表示</p>
+			</div>
+
+			<div class="table-shell" th:unless="${#lists.isEmpty(projects)}">
+				<table>
+					<thead>
+					<tr>
+						<th scope="col">案件</th>
+						<th scope="col">ステータス</th>
+						<th scope="col">期間</th>
+						<th scope="col" class="align-right">報酬</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="project : ${projects}">
+						<td data-label="案件">
+							<p class="project-name" th:text="${project.name}">案件名</p>
+							<p class="client-name" th:text="${project.clientName}">取引先名</p>
+						</td>
+						<td data-label="ステータス">
+							<span class="status-pill"
+								  th:classappend="|status-${project.status.cssClass}|"
+								  th:text="${project.status.label}">相談中</span>
+						</td>
+						<td data-label="期間">
+							<span th:text="${#temporals.format(project.startDate, 'yyyy/MM/dd')}">2026/08/01</span>
+							<span class="date-separator">—</span>
+							<span th:text="${project.dueDate == null ? '未定' : #temporals.format(project.dueDate, 'yyyy/MM/dd')}">未定</span>
+						</td>
+						<td data-label="報酬" class="align-right reward-amount"
+							th:text="|¥${#numbers.formatDecimal(project.rewardAmount, 1, 'COMMA', 0, 'POINT')}|">¥0</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="empty-state" th:if="${#lists.isEmpty(projects)}">
+				<p class="empty-title">登録された案件はありません</p>
+				<p>案件登録機能から最初の案件を追加できます。</p>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
