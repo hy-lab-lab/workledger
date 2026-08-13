@@ -20,6 +20,11 @@ public class ProjectService {
 		return projectRepository.findAll(Sort.by(Sort.Direction.DESC, "updatedAt"));
 	}
 
+	public Project findById(Long id) {
+		return projectRepository.findById(id)
+				.orElseThrow(() -> new ProjectNotFoundException(id));
+	}
+
 	@Transactional
 	public Project create(ProjectForm form) {
 		Project project = new Project(
@@ -31,6 +36,25 @@ public class ProjectService {
 				form.getRewardAmount(),
 				normalizeOptionalText(form.getDescription()));
 		return projectRepository.save(project);
+	}
+
+	@Transactional
+	public Project update(Long id, ProjectForm form) {
+		Project project = findById(id);
+		project.setName(form.getName().trim());
+		project.setClientName(form.getClientName().trim());
+		project.setStatus(form.getStatus());
+		project.setStartDate(form.getStartDate());
+		project.setDueDate(form.getDueDate());
+		project.setRewardAmount(form.getRewardAmount());
+		project.setDescription(normalizeOptionalText(form.getDescription()));
+		return projectRepository.save(project);
+	}
+
+	@Transactional
+	public void delete(Long id) {
+		Project project = findById(id);
+		projectRepository.delete(project);
 	}
 
 	private String normalizeOptionalText(String text) {

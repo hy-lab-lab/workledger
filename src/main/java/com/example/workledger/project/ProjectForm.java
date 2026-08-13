@@ -40,6 +40,18 @@ public class ProjectForm {
 	@Size(max = 1000, message = "メモは1000文字以内で入力してください")
 	private String description;
 
+	public static ProjectForm from(Project project) {
+		ProjectForm form = new ProjectForm();
+		form.setName(project.getName());
+		form.setClientName(project.getClientName());
+		form.setStatus(project.getStatus());
+		form.setStartDate(project.getStartDate());
+		form.setDueDate(project.getDueDate());
+		form.setRewardAmount(project.getRewardAmount());
+		form.setDescription(project.getDescription());
+		return form;
+	}
+
 	@AssertTrue(message = "期限は開始日以降の日付を入力してください")
 	public boolean isDueDateOnOrAfterStartDate() {
 		return startDate == null || dueDate == null || !dueDate.isBefore(startDate);

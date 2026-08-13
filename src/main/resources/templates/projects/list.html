@@ -72,7 +72,9 @@
 					<tbody>
 					<tr th:each="project : ${projects}">
 						<td data-label="案件">
-							<p class="project-name" th:text="${project.name}">案件名</p>
+							<p class="project-name">
+								<a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">案件名</a>
+							</p>
 							<p class="client-name" th:text="${project.clientName}">取引先名</p>
 						</td>
 						<td data-label="ステータス">

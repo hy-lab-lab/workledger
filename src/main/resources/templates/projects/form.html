@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>案件登録 | WorkLedger</title>
+	<title th:text="${editing ? '案件編集 | WorkLedger' : '案件登録 | WorkLedger'}">案件登録 | WorkLedger</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
@@ -18,17 +18,21 @@
 		<nav class="breadcrumb" aria-label="パンくずリスト">
 			<a th:href="@{/projects}">案件一覧</a>
 			<span aria-hidden="true">/</span>
-			<span>案件登録</span>
+			<span th:text="${editing ? '案件編集' : '案件登録'}">案件登録</span>
 		</nav>
 
 		<section class="form-shell" aria-labelledby="form-title">
 			<div class="form-heading">
-				<p class="eyebrow">NEW PROJECT</p>
-				<h1 id="form-title">案件を登録</h1>
-				<p>案件の基本情報を入力します。ポートフォリオでは架空データのみを使用してください。</p>
+				<p class="eyebrow" th:text="${editing ? 'EDIT PROJECT' : 'NEW PROJECT'}">NEW PROJECT</p>
+				<h1 id="form-title" th:text="${editing ? '案件を編集' : '案件を登録'}">案件を登録</h1>
+				<p th:text="${editing ? '登録済みの案件情報を変更します。' : '案件の基本情報を入力します。ポートフォリオでは架空データのみを使用してください。'}">
+					案件の基本情報を入力します。
+				</p>
 			</div>
 
-			<form class="project-form" th:action="@{/projects}" th:object="${projectForm}" method="post" novalidate>
+			<form class="project-form"
+				  th:action="${editing} ? @{/projects/{id}(id=${projectId})} : @{/projects}"
+				  th:object="${projectForm}" method="post" novalidate>
 				<div class="form-grid">
 					<div class="field full-field">
 						<label for="name">案件名 <span class="required-label">必須</span></label>
@@ -85,8 +89,10 @@
 				</div>
 
 				<div class="form-actions">
-					<a class="button secondary-button" th:href="@{/projects}">キャンセル</a>
-					<button class="button primary-button" type="submit">登録する</button>
+					<a class="button secondary-button"
+					   th:href="${editing} ? @{/projects/{id}(id=${projectId})} : @{/projects}">キャンセル</a>
+					<button class="button primary-button" type="submit"
+							th:text="${editing ? '変更を保存' : '登録する'}">登録する</button>
 				</div>
 			</form>
 		</section>

@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -29,10 +30,12 @@ class ProjectPageTests {
 	@Autowired
 	private ProjectRepository projectRepository;
 
+	private Long existingProjectId;
+
 	@BeforeEach
 	void setUp() {
 		projectRepository.deleteAll();
-		projectRepository.save(new Project(
+		Project project = projectRepository.save(new Project(
 				"テスト用の架空案件",
 				"テスト取引先",
 				ProjectStatus.ACTIVE,
@@ -40,6 +43,7 @@ class ProjectPageTests {
 				LocalDate.of(2026, 8, 31),
 				BigDecimal.valueOf(50_000),
 				"画面テスト用データ"));
+		existingProjectId = project.getId();
 	}
 
 	@Test
@@ -70,7 +74,7 @@ class ProjectPageTests {
 				.param("rewardAmount", "75000")
 				.param("description", "登録テスト"))
 				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/projects"));
+				.andExpect(redirectedUrlPattern("/projects/*"));
 
 		assertThat(projectRepository.findAll())
 				.extracting(Project::getName)
@@ -95,5 +99,48 @@ class ProjectPageTests {
 				.andExpect(content().string(containsString("期限は開始日以降の日付を入力してください")));
 
 		assertThat(projectRepository.count()).isEqualTo(countBeforeRequest);
+	}
+
+	@Test
+	void projectDetailRendersSelectedProject() throws Exception {
+		mockMvc.perform(get("/projects/{id}", existingProjectId))
+				.andExpect(status().isOk())
+				.andExpect(view().name("projects/detail"))
+				.andExpect(content().string(containsString("テスト用の架空案件")))
+				.andExpect(content().string(containsString("画面テスト用データ")));
+	}
+
+	@Test
+	void projectCanBeUpdated() throws Exception {
+		mockMvc.perform(post("/projects/{id}", existingProjectId)
+				.param("name", "更新後の架空案件")
+				.param("clientName", "更新後の取引先")
+				.param("status", "COMPLETED")
+				.param("startDate", "2026-08-01")
+				.param("dueDate", "2026-08-31")
+				.param("rewardAmount", "90000")
+				.param("description", "更新済み"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/projects/" + existingProjectId));
+
+		Project updatedProject = projectRepository.findById(existingProjectId).orElseThrow();
+		assertThat(updatedProject.getName()).isEqualTo("更新後の架空案件");
+		assertThat(updatedProject.getStatus()).isEqualTo(ProjectStatus.COMPLETED);
+		assertThat(updatedProject.getRewardAmount()).isEqualByComparingTo("90000");
+	}
+
+	@Test
+	void projectCanBeDeleted() throws Exception {
+		mockMvc.perform(post("/projects/{id}/delete", existingProjectId))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/projects"));
+
+		assertThat(projectRepository.existsById(existingProjectId)).isFalse();
+	}
+
+	@Test
+	void missingProjectReturnsNotFound() throws Exception {
+		mockMvc.perform(get("/projects/{id}", Long.MAX_VALUE))
+				.andExpect(status().isNotFound());
 	}
 }
